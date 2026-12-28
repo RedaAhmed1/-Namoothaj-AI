@@ -1,0 +1,8 @@
+{
+  "name": "Remix Namoothaj AI | نموذجك",
+  "description": "من مستندك إلى اختبار إلكتروني جاهز خلال دقائق — تحويل المستندات التعليمية وبنوك الأسئلة إلى اختبارات نماذج Google تفاعلية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

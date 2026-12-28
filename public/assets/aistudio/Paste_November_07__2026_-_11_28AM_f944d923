@@ -1,0 +1,1018 @@
+# Project: Smart Document-to-Google-Forms Converter
+
+## 1. Your Role and Main Objective
+
+Act as a senior full-stack software engineer, AI architect, UI/UX designer, and Google Workspace API integration specialist.
+
+Build a complete, functional, production-minded web application that converts educational documents and question banks into interactive Google Forms quizzes.
+
+The application must allow users to:
+
+1. Upload a PDF, DOCX, or image containing questions.
+2. Use Gemini AI to understand the document and extract its questions, answer choices, correct answers, and question types.
+3. Review and edit all extracted questions through an interactive interface.
+4. Connect their Google account securely.
+5. Export the reviewed questions directly into a real Google Form.
+6. Optionally create the form as a Google Quiz with answer keys and automatic grading.
+
+The product must be a real working application, not just a visual prototype or static demonstration.
+
+Do not stop after creating the UI or architecture. Implement the application, connect its components, handle errors, and test the main workflow.
+
+If a third-party integration requires credentials that are not yet configured, implement the real integration architecture and provide a clear configuration screen. Never simulate a successful API operation.
+
+---
+
+# 2. Product Identity and Language
+
+Use the temporary product name:
+
+**Namoothaj AI | نموذجك**
+
+Tagline:
+
+"من مستندك إلى اختبار إلكتروني جاهز خلال دقائق."
+
+The application is primarily designed for Arabic-speaking users, especially teachers, university students, trainers, and educational institutions.
+
+### Language requirements
+
+- Arabic must be the default application language.
+- The entire interface must support RTL correctly.
+- All buttons, labels, menus, messages, notifications, dialogs, and error messages should be in natural Arabic.
+- The application must support Arabic and English content inside the same document.
+- Do not translate extracted questions. Preserve their original language.
+- Handle mixed Arabic and English text correctly.
+- Use appropriate typography for Arabic and mathematical content.
+- Keep the codebase structured so English localization can be added later.
+
+---
+
+# 3. Technology Stack and Architecture
+
+Build the application using the native Google AI Studio full-stack environment.
+
+### Frontend
+- React
+- TypeScript
+- Tailwind CSS
+- A modern component-based architecture.
+- Lucide icons or an equivalent lightweight icon library.
+- Responsive layouts for desktop, tablet, and mobile.
+
+### Backend
+- Node.js server-side runtime.
+- TypeScript where supported.
+- REST API endpoints for application operations.
+- Secure server-side processing of uploaded files.
+- Server-side Google API integrations.
+
+### AI Engine
+Use the official Google GenAI SDK for JavaScript/TypeScript and the Gemini API.
+
+Requirements:
+- Call Gemini exclusively from server-side code.
+- Use the server-side GEMINI_API_KEY secret provided by Google AI Studio.
+- Never expose the Gemini API key to browser code.
+- Use structured JSON output with an explicit response schema.
+- Validate every model response using Zod or an equivalent runtime schema validator.
+- Implement controlled retries for invalid or incomplete responses.
+
+### Document Processing
+Use appropriate npm packages when needed, such as:
+- mammoth for DOCX extraction.
+- pdf.js or an equivalent library for PDF preview.
+- A secure multipart file-upload package.
+- Zod for data validation.
+- The official Google GenAI and Google APIs libraries.
+
+Do not force Python, FastAPI, or Streamlit into this project. Use the native Node.js runtime provided by Google AI Studio.
+
+### Data Storage
+Use a local-first approach for the MVP.
+
+- Save extracted projects in IndexedDB so users can return to them on the same browser.
+- Do not permanently store original documents on the application server.
+- Process uploaded files temporarily and delete temporary files after processing.
+- Keep the original document available in the current review session.
+- Never store Google access tokens in localStorage or expose them to client-side code.
+- If server-side token persistence is needed, encrypt tokens at rest.
+- Do not introduce Firebase or a database unless there is a real technical requirement. Keep the MVP as simple as possible.
+
+---
+
+# 4. Main Application Workflow
+
+Build the following complete workflow:
+
+**Step 1 — Upload Document**
+
+The user uploads a document.
+
+**Step 2 — AI Processing**
+
+The application analyzes the document and extracts its questions, choices, answers, and structural information.
+
+**Step 3 — Extraction Report**
+
+The application presents the extraction results, including questions that need attention.
+
+**Step 4 — Review and Editing**
+
+The user can edit, delete, add, reorder, and approve questions.
+
+**Step 5 — Quiz Configuration**
+
+The user selects the form title, description, grading settings, and other quiz options.
+
+**Step 6 — Google Account Connection**
+
+The user authorizes the application to create a Google Form in their account.
+
+**Step 7 — Export**
+
+The application creates the actual Google Form, adds the questions, configures quiz settings if requested, and retrieves the real form links.
+
+**Step 8 — Success Screen**
+
+Display the actual Google Forms edit link and responder link returned by Google.
+
+The user must be able to complete document processing and review without connecting Google. Google authorization is only required when exporting.
+
+---
+
+# 5. File Upload and Document Ingestion
+
+Support the following formats:
+
+### PDF
+- Digital PDFs containing selectable text.
+- Scanned PDFs containing images.
+- PDFs with Arabic and English content.
+- PDFs containing tables, mathematical expressions, diagrams, and figures.
+- Multi-page documents.
+
+Use Gemini's native PDF/document understanding capabilities where appropriate. Do not rely exclusively on traditional text extraction or OCR.
+
+For large documents, divide processing into manageable page ranges and merge the extracted results while preserving the original question order and page references.
+
+### Word
+Support DOCX files.
+
+Extract:
+- Paragraphs.
+- Headings.
+- Tables.
+- Lists.
+- Numbered and lettered answer choices.
+- Embedded images where technically practical.
+
+Preserve document structure and ordering as much as possible.
+
+### Images
+Support:
+- PNG
+- JPG
+- JPEG
+- WEBP
+
+Use Gemini's multimodal vision capabilities to interpret scanned questions and their visual structure.
+
+### Upload interface
+
+Create a professional drag-and-drop upload area with:
+- Browse files button.
+- Drag-and-drop support.
+- Display of the selected filename, format, and size.
+- Remove and replace file controls.
+- Clear supported-format information.
+- A processing button.
+
+Validate file types, file sizes, and file contents on the server. Use configurable limits rather than assuming every document can be processed in a single request.
+
+Display understandable error messages for unsupported, corrupted, empty, or oversized files.
+
+---
+
+# 6. Gemini AI Extraction Engine
+
+This is the most important part of the entire application.
+
+The system must understand the document as an educational assessment document, not merely extract raw text.
+
+Its task is to identify the structure and meaning of each question.
+
+### 6.1 Question Types
+
+Automatically recognize:
+
+1. Multiple Choice — one correct answer.
+2. Multiple Select — multiple correct answers.
+3. True or False.
+4. Short Answer.
+5. Paragraph / Essay.
+6. Dropdown.
+7. Unknown or unrecognized question structures.
+
+Preserve the original question type whenever it can be identified reliably.
+
+### 6.2 Question Extraction
+
+For each question, extract:
+
+- Question number.
+- Full question text.
+- All answer choices.
+- Original answer-choice labels, such as A, B, C, D or أ، ب، ج، د.
+- Correct answer or answers, when identifiable.
+- Question type.
+- Assigned marks or points, if present.
+- Explanation or solution, if explicitly included in the source.
+- Original document page number.
+- A short source excerpt that helps the user verify the extraction.
+- Extraction warnings.
+- A qualitative extraction-confidence level: High, Medium, or Low.
+
+Preserve the original question wording. Do not summarize, rewrite, simplify, or translate it during extraction.
+
+Preserve the original order of the questions and choices.
+
+Never silently remove a choice or invent missing question content.
+
+### 6.3 Answer Key Recognition
+
+The system must look for answer keys in:
+- Dedicated answer-key pages.
+- Answer tables.
+- Answers listed at the end of the document.
+- Explicitly marked correct choices.
+- Clear answer annotations within the document.
+
+Match the answer key to its corresponding questions.
+
+Most importantly, distinguish between these three answer statuses:
+
+**A. Source-confirmed answer**
+
+The correct answer is explicitly available in the original document.
+
+**B. AI-suggested answer**
+
+Gemini has proposed an answer based on its understanding, but the original document does not explicitly establish it.
+
+**C. Unknown answer**
+
+The document does not provide enough information to identify the answer confidently.
+
+Never treat an AI-suggested answer as a source-confirmed answer.
+
+Never invent an answer key.
+
+By default, do not solve unanswered questions automatically. You may offer an optional separate action called "Suggest Answer with AI", but every suggested answer must require user approval before becoming an answer key.
+
+If the answer key contains conflicts or cannot be matched reliably, mark the relevant question for manual review.
+
+### 6.4 Confidence and Validation
+
+Use qualitative confidence levels rather than displaying unsupported precision percentages.
+
+High:
+- The question and its choices are clearly identifiable.
+- The text is readable.
+- The structure is consistent.
+
+Medium:
+- Some formatting or segmentation is uncertain.
+
+Low:
+- Text is unclear, incomplete, ambiguous, or potentially incorrectly segmented.
+
+Confidence is an extraction-quality indicator, not a guarantee that the answer is correct.
+
+Every extracted question should be traceable to its original source page or document location whenever possible.
+
+### 6.5 Mathematical and Scientific Content
+
+Pay special attention to:
+- Mathematical equations.
+- Fractions.
+- Exponents and subscripts.
+- Square roots.
+- Greek letters.
+- Chemical formulas.
+- Physics symbols and units.
+- Tables.
+- Scientific notation.
+- Arabic text containing English mathematical notation.
+
+Preserve symbols and expressions faithfully.
+
+Do not convert mathematical notation into an incorrect textual representation.
+
+If an equation, figure, or symbol cannot be reproduced reliably in the final Google Form, flag it for manual review rather than silently deleting it.
+
+---
+
+# 7. Structured JSON Output
+
+Gemini must return structured data rather than unstructured prose.
+
+Design a strict and validated question schema similar to:
+
+{
+  "document": {
+    "title": "Document title",
+    "description": "Document description",
+    "language": "ar",
+    "totalPages": 10
+  },
+  "questions": [
+    {
+      "id": "q_001",
+      "number": 1,
+      "type": "single_choice",
+      "text": "Question text",
+      "options": [
+        {
+          "id": "opt_a",
+          "label": "A",
+          "text": "Choice A"
+        },
+        {
+          "id": "opt_b",
+          "label": "B",
+          "text": "Choice B"
+        }
+      ],
+      "correctOptionIds": ["opt_a"],
+      "acceptedAnswers": [],
+      "answerStatus": "source_confirmed",
+      "answerSource": "answer_key",
+      "points": 1,
+      "required": true,
+      "source": {
+        "page": 2,
+        "excerpt": "Relevant original text"
+      },
+      "confidence": "high",
+      "warnings": []
+    }
+  ]
+}
+
+This is a conceptual example. Build a complete typed schema that also supports true/false, multiple-select, short-answer, paragraph, dropdown, and unknown question types.
+
+Important:
+- Use stable question and option IDs.
+- Link correct answers using option IDs rather than potentially duplicated option text.
+- Support multiple correct option IDs.
+- Permit null or empty answer fields where appropriate.
+- Never accept malformed or unvalidated model responses.
+- Validate that correct option IDs actually exist.
+- Validate that single-choice questions do not contain multiple correct answers.
+- Retry once with a repair prompt if the JSON cannot be validated.
+- If validation still fails, show a clear error rather than creating unreliable records.
+
+---
+
+# 8. Extraction Report
+
+After AI processing, display a professional extraction report.
+
+Example:
+
+- Total questions extracted: 95.
+- High-confidence questions: 87.
+- Questions requiring review: 6.
+- Questions that could not be extracted: 2.
+- Source-confirmed answers: 70.
+- AI-suggested answers: 10.
+- Questions without known answers: 15.
+
+These numbers must always be calculated from the actual processing results. Never display hardcoded demonstration statistics in a real project.
+
+Allow the user to click any report category to filter the questions.
+
+Also display:
+- Question-type distribution.
+- Number of pages processed.
+- Processing errors, if any.
+- Important document warnings.
+
+---
+
+# 9. Interactive Question Review Workspace
+
+Build a powerful editing workspace.
+
+This screen is central to the product and must receive significant UI/UX attention.
+
+### Layout
+
+On desktop, use a split layout:
+
+**Left side: Original Document**
+- Display the uploaded PDF or image.
+- Allow page navigation.
+- Allow zooming.
+- Highlight or indicate the relevant source page when possible.
+- Make it possible to compare the extracted content with the original.
+
+For DOCX, display an extracted-document preview with its headings, text, and tables.
+
+**Right side: Extracted Questions**
+- Display all extracted questions as editable cards.
+- Keep question numbering and ordering.
+- Show question type.
+- Show answer status.
+- Show confidence level.
+- Show relevant warnings.
+
+On smaller screens, switch to a tab-based layout so the review experience remains usable.
+
+### Editing Features
+
+Every question must support:
+
+1. Edit question text.
+2. Change question type.
+3. Add answer choices.
+4. Delete answer choices.
+5. Edit answer choices.
+6. Reorder answer choices.
+7. Select the correct answer.
+8. Select multiple correct answers where applicable.
+9. Edit the points assigned to the question.
+10. Mark a question as required or optional.
+11. Delete a question.
+12. Duplicate a question.
+13. Move a question up or down.
+14. Add a new question manually.
+
+The user must be able to change an AI-suggested answer into a confirmed answer only through an explicit approval action.
+
+### Review Filters
+
+Provide filters for:
+- All Questions.
+- Needs Review.
+- High Confidence.
+- Low Confidence.
+- Source-Confirmed Answers.
+- AI-Suggested Answers.
+- Unknown Answers.
+- Multiple Choice.
+- True/False.
+- Short Answer.
+- Paragraph.
+
+Add search functionality across question text and answer choices.
+
+### Review Indicators
+
+Use clear visual indicators:
+
+- Green: Source-confirmed.
+- Amber: Needs review or AI-suggested.
+- Red: Extraction error or missing required structure.
+- Neutral: No answer available.
+
+Do not overuse bright colors. The interface should remain professional.
+
+### Validation
+
+Before allowing export:
+- Detect empty question text.
+- Detect empty choices.
+- Detect questions with duplicate choices.
+- Detect missing answers where required for quiz grading.
+- Detect invalid multiple-choice configurations.
+- Detect unresolved extraction problems.
+- Detect duplicate questions where appropriate.
+
+Show a review checklist and let users navigate directly to each issue.
+
+Do not block exporting an ordinary non-quiz form just because some questions have no known answer.
+
+---
+
+# 10. Quiz and Google Form Configuration
+
+Before exporting, provide a configuration screen.
+
+The user should be able to set:
+
+### Form Information
+- Form title.
+- Form description.
+- Optional introductory instructions.
+
+Automatically suggest the original document title, but let the user edit it.
+
+### Quiz Settings
+- Enable or disable quiz mode.
+- Enable or disable automatic grading.
+- Set the default points per question.
+- Customize points for individual questions.
+- Calculate the total available points.
+- Allow the user to review ungraded questions.
+
+### Important grading rules
+
+Only create automatic answer keys for answers that have been explicitly confirmed by the original source or approved by the user.
+
+For questions with unknown or unapproved answers:
+- Do not invent a correct answer.
+- Do not create an unsupported grading rule.
+- Clearly mark the question as ungraded.
+
+Support automatic grading where Google Forms officially supports it.
+
+For short-answer questions, automatic grading must use explicit, approved answer strings and must account for the fact that Google Forms evaluates answer text by exact matching.
+
+Paragraph and essay questions must remain manually graded.
+
+### Publishing
+
+Provide a setting that lets the user choose whether the form should initially accept responses.
+
+Default to an unpublished or non-accepting state where supported.
+
+Do not publish or share a form without making the publishing behavior clear to the user.
+
+---
+
+# 11. Google OAuth 2.0 and Google Forms Integration
+
+This is a critical feature.
+
+Implement a real secure Google OAuth 2.0 authorization flow using the server-side web application approach.
+
+### OAuth Requirements
+
+- A visible "Connect Google Account" button.
+- Redirect the user to Google's official authorization page.
+- Request only the permissions needed to create and update forms.
+- Use the minimum compatible OAuth scope.
+- Prefer the restricted `drive.file` scope if it supports all required operations; otherwise use the Forms-specific `forms.body` scope.
+- Never request unrestricted Google Drive access unless it becomes absolutely necessary.
+- Include the required OpenID/profile scopes only if needed to identify the connected account.
+- Use state validation to protect the OAuth callback.
+- Use secure, HttpOnly, SameSite session cookies.
+- Keep client secrets and tokens on the server.
+- Handle authorization cancellation and expiration properly.
+- Provide a disconnect/logout option.
+- Never expose access tokens, refresh tokens, or client secrets in frontend code or logs.
+
+Create the following backend endpoints as appropriate:
+
+- GET /api/auth/google/start
+- GET /api/auth/google/callback
+- GET /api/auth/google/status
+- POST /api/auth/google/logout
+
+### Configuration Secrets
+
+Use server-side environment variables or Google AI Studio Secrets.
+
+Expected configuration:
+
+- GOOGLE_CLIENT_ID
+- GOOGLE_CLIENT_SECRET
+- GOOGLE_REDIRECT_URI
+- SESSION_SECRET
+- TOKEN_ENCRYPTION_KEY (only if persistent token encryption is implemented)
+- GEMINI_API_KEY (use the secret managed by Google AI Studio)
+
+Never hardcode real credentials.
+
+Create an `.env.example` file with placeholder values and explain each setting.
+
+The Google OAuth client must be configured in Google Cloud Console with the application's actual authorized origin and redirect URI.
+
+If OAuth credentials are missing, the app must still allow file upload, AI extraction, review, and editing. Only Google export should be unavailable, with a clear Arabic explanation of the missing setup.
+
+Do not pretend that a user is connected when they are not.
+
+---
+
+# 12. Google Forms Export Engine
+
+Use the official Google Forms API v1.
+
+Do not use browser automation, unofficial scraping, or simulated form creation.
+
+### Export Process
+
+The export process must:
+
+1. Verify that Google authorization is active.
+2. Validate the complete reviewed question set.
+3. Create a new Google Form using `forms.create`.
+4. Use `forms.batchUpdate` to configure its metadata, quiz settings, and question items.
+5. Add questions in their correct order.
+6. Add grading rules only for approved answers.
+7. Retrieve the final form data using the Forms API.
+8. Obtain the actual responder URI.
+9. Return the actual editing URL and responder URL.
+
+Remember that creating a form and populating it are separate operations. The initial create request must create the form; use the appropriate update operations to add its description, settings, and questions.
+
+Use the official API request structures and current documentation.
+
+### Question Mapping
+
+Map the application's question types to Google Forms correctly:
+
+| Application Question Type | Google Forms Representation |
+|---|---|
+| Single Choice | RADIO |
+| Multiple Select | CHECKBOX |
+| True / False | RADIO with two choices |
+| Dropdown | DROP_DOWN |
+| Short Answer | TEXT |
+| Paragraph / Essay | TEXT with paragraph enabled |
+
+If the API does not support a feature exactly as requested, do not silently substitute a different question type. Display an explicit warning and offer the closest supported alternative.
+
+### Automatic Grading
+
+Configure quiz mode using the supported quiz settings.
+
+For supported question types, create grading configurations containing:
+- Point value.
+- Correct answer or answers.
+- Optional correct-answer feedback.
+- Optional incorrect-answer feedback.
+
+Do not assume every Google Forms question type supports automatic grading.
+
+Never claim that an essay question is automatically graded by Google Forms.
+
+### Images and Figures
+
+If a question depends on an original diagram, graph, or image:
+- Preserve the source reference.
+- Clearly indicate that the question contains a visual dependency.
+- Do not silently omit the figure.
+- Do not claim that the image was embedded unless the API operation actually succeeded.
+- Where reliable image-item insertion is supported and correctly implemented, provide it as an explicit supported option.
+
+### API Reliability
+
+- Process questions in the correct order.
+- Handle batchUpdate errors.
+- Handle token expiration.
+- Handle Google API rate limits.
+- Handle network failures.
+- Prevent accidental duplicate exports.
+- If the form was created but adding questions failed, show the actual partial result and its edit link.
+- Never retry the entire form creation blindly if that would generate duplicate forms.
+- Keep error messages understandable to the user.
+
+---
+
+# 13. Success Screen
+
+After successful export, show a polished success page.
+
+Include:
+
+- Success confirmation.
+- Form title.
+- Total number of questions created.
+- Number of questions with answer keys.
+- Total possible points.
+- Google Forms editing link.
+- Student responder link.
+- Copy responder link button.
+- Open Google Form button.
+- Create another form button.
+- Return to dashboard button.
+
+Use the exact links returned by Google.
+
+Do not construct or invent responder URLs when the API has not returned them.
+
+The application must clearly distinguish:
+- Form created successfully.
+- Questions added successfully.
+- Quiz settings enabled successfully.
+- Form published successfully.
+
+If some stages fail, report exactly which stages succeeded and which failed.
+
+---
+
+# 14. Application Pages and Navigation
+
+Build the following pages:
+
+### A. Dashboard
+
+A clean professional dashboard containing:
+- Product logo/name.
+- Welcome section.
+- New conversion button.
+- Recent local projects.
+- Supported file formats.
+- A short explanation of the workflow.
+- Google account connection status.
+
+### B. New Conversion
+
+Contains:
+- File upload.
+- File information.
+- Processing action.
+
+### C. Processing Screen
+
+Contains:
+- Current processing stage.
+- Document analysis status.
+- Extraction status.
+- Validation status.
+- Clear loading indicators.
+- Useful error handling.
+
+Do not show fake progress percentages. Use real processing states.
+
+### D. Review Workspace
+
+Contains the original document preview and the interactive extracted-question editor.
+
+### E. Quiz Settings
+
+Contains the form details, grading configuration, and export options.
+
+### F. Success Screen
+
+Contains the actual Google Forms links and export report.
+
+### G. Settings and Help
+
+Contains:
+- Google connection management.
+- API configuration status.
+- Supported file formats.
+- Privacy information.
+- A short user guide.
+- Troubleshooting instructions.
+
+---
+
+# 15. User Experience and Visual Design
+
+The interface must look like a polished SaaS product, not a generic AI-generated dashboard.
+
+### Visual Direction
+
+Use a modern, minimal, educational productivity style.
+
+Suggested palette:
+- Primary: Deep blue or indigo.
+- Background: Soft off-white or very light gray.
+- Cards: White.
+- Text: Dark slate.
+- Success: Restrained green.
+- Warnings: Soft amber.
+- Errors: Restrained red.
+
+Use:
+- Clean spacing.
+- Clear visual hierarchy.
+- Rounded cards with subtle borders.
+- Consistent typography.
+- Professional icons.
+- Smooth transitions.
+- Clear loading and empty states.
+- Subtle hover effects.
+- Accessible contrast.
+
+Avoid:
+- Excessive gradients.
+- Excessive glassmorphism.
+- Too many decorative elements.
+- Oversized headings.
+- Crowded dashboards.
+- Unnecessary animations.
+- Fake statistics and placeholder content.
+
+### Arabic Interface
+
+Pay special attention to:
+- True RTL layout rather than simply right-aligning text.
+- Correct navigation direction.
+- Correct placement of icons and controls.
+- Mixed Arabic/English typography.
+- Mathematical expressions.
+- Mobile responsiveness.
+
+Use a suitable Arabic font, such as IBM Plex Sans Arabic or another appropriate Arabic typeface, with sensible system fallbacks.
+
+---
+
+# 16. Privacy and Security
+
+Treat educational files and Google account information as private data.
+
+Implement:
+
+- Server-side Gemini API calls.
+- Server-side OAuth handling.
+- Secure upload validation.
+- File type verification using actual file content where possible.
+- Configurable file-size and processing limits.
+- Temporary file cleanup.
+- No permanent server-side storage of uploaded source files by default.
+- No logging of raw document content or OAuth tokens.
+- Secure HTTP-only cookies.
+- CSRF protection for relevant state-changing actions.
+- Input validation on all API routes.
+- Output validation for all Gemini responses.
+- Safe error handling.
+- Protection against accidental duplicate exports.
+
+Provide a short privacy notice explaining that documents are transmitted to Gemini for processing and are not permanently stored by the application server by default.
+
+Do not make unsupported claims about Google's data retention or model-training policies. Refer users to Google's applicable privacy documentation where necessary.
+
+---
+
+# 17. Backend API Structure
+
+Organize the backend cleanly.
+
+Suggested endpoints:
+
+- GET /api/health
+- POST /api/extract
+- POST /api/validate
+- POST /api/export/google-form
+- GET /api/auth/google/start
+- GET /api/auth/google/callback
+- GET /api/auth/google/status
+- POST /api/auth/google/logout
+
+Separate the logic into clear modules:
+
+- File upload and validation service.
+- PDF processing service.
+- DOCX processing service.
+- Image processing service.
+- Gemini extraction service.
+- Structured data validation service.
+- Question normalization service.
+- Google OAuth service.
+- Google Forms export service.
+- Application error handling.
+
+Keep components reusable and avoid putting the entire application in a single source file.
+
+---
+
+# 18. Testing and Quality Assurance
+
+Do not consider the project complete simply because the preview loads.
+
+Test the main workflow and the following cases:
+
+### Document Tests
+1. Arabic multiple-choice PDF.
+2. English multiple-choice PDF.
+3. Scanned PDF.
+4. PDF containing true/false questions.
+5. DOCX containing questions and tables.
+6. Image containing a question.
+7. Document with an answer key at the end.
+8. Document with no answer key.
+9. Document containing mathematical symbols.
+10. Corrupted or unsupported document.
+
+### Extraction Tests
+- Verify original question order.
+- Verify answer-choice order.
+- Verify that missing choices are not invented.
+- Verify that unknown answers remain unknown.
+- Verify that answer-key references are matched correctly.
+- Verify that duplicate questions are not accidentally created.
+- Verify that Arabic and English content is preserved.
+- Verify schema validation and repair behavior.
+
+### Interface Tests
+- Add and delete a question.
+- Edit question text.
+- Change question type.
+- Add and remove options.
+- Select the correct answer.
+- Reorder questions.
+- Change points.
+- Filter questions.
+- Navigate between source pages.
+- Save and reopen a local project.
+
+### Google Integration Tests
+When real credentials are configured:
+- Connect a real Google account.
+- Create a real form.
+- Add questions.
+- Enable quiz mode.
+- Add approved answer keys.
+- Retrieve the editing and responder URLs.
+- Verify that the created form exists and contains the expected content.
+- Test expired authorization and failed export behavior.
+
+Create appropriate unit tests for the extraction schema, validation logic, Google Forms payload builder, and OAuth state handling.
+
+---
+
+# 19. MVP Scope and Future Expansion
+
+Prioritize a fully working MVP.
+
+The first release must support:
+- PDF.
+- DOCX.
+- PNG/JPG/WEBP.
+- Arabic and English.
+- Multiple choice.
+- Multiple select.
+- True/false.
+- Short answer.
+- Paragraph.
+- Answer key recognition.
+- Question review and editing.
+- Quiz mode.
+- Automatic grading where officially supported.
+- Real Google Forms export.
+
+Keep the architecture ready for future features, including:
+
+1. Better image and diagram extraction.
+2. Automatic attachment of question figures.
+3. Microsoft Forms export.
+4. QTI export.
+5. LMS integration.
+6. AI-generated parallel questions.
+7. Advanced quiz analytics.
+8. Cloud project synchronization.
+
+Do not spend time implementing advanced roadmap features before the core workflow works.
+
+Clearly label future features as upcoming rather than presenting them as functional.
+
+---
+
+# 20. Build Instructions and Final Requirements
+
+Follow these instructions carefully:
+
+1. Build the complete application in Google AI Studio Build mode.
+2. Use the native React frontend and Node.js backend.
+3. Implement actual backend routes and business logic.
+4. Integrate Gemini using the server-side secret.
+5. Use structured output and schema validation.
+6. Implement the complete review experience.
+7. Implement actual Google OAuth and Google Forms integration.
+8. Keep missing third-party credentials configurable.
+9. Never fake a successful extraction, connection, or export.
+10. Do not leave buttons or controls non-functional.
+11. Do not replace actual functionality with sample JSON or mock data.
+12. Do not stop after producing a design or architecture document.
+13. Make reasonable technical decisions without repeatedly asking me questions.
+14. Prefer a reliable, maintainable implementation over unnecessary complexity.
+15. If a feature cannot be implemented due to an API limitation, explain the limitation and implement the best supported alternative.
+
+### Required Deliverables
+
+At the end, provide:
+
+- A fully working application preview.
+- Organized source code.
+- Working frontend and backend.
+- A list of dependencies.
+- An `.env.example` file.
+- A description of required Google Cloud configuration.
+- Instructions for enabling Google Forms API.
+- Instructions for creating OAuth credentials.
+- Exact environment variables that I need to configure.
+- A clear list of features that have been implemented.
+- A clear list of features that still require manual configuration or testing.
+
+### Final Acceptance Criteria
+
+The project is considered successful only when a user can:
+
+1. Open the application.
+2. Upload an Arabic or English educational document.
+3. Process it using Gemini.
+4. See the extracted questions.
+5. Compare them against the original document.
+6. Edit and approve the questions and answers.
+7. Configure quiz settings.
+8. Connect a real Google account.
+9. Create a real Google Form.
+10. Open the form and verify its questions and grading settings.
+
+**My priority is functionality, extraction accuracy, Arabic document support, and reliable Google Forms integration. Build the actual product, not merely a demonstration of its appearance.**
